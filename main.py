@@ -1,16 +1,25 @@
 from flask import Flask
+import pandas as pd
 from flask import render_template
 
+
 app = Flask("__name__")                     #flask object or website object
+
 
 @app.route("/")                             #decorator - call the function below it if someone visits <website>/
 def home():
     return render_template("home.html")     #display home.html on browser
 
+
 @app.route("/api/v1/<station>/<date>")      #decorator - call the function below it if someone visits <website>/station/date
 def about(station,date):
-    temperature = '23'
-    return {"station":station, "date":date, "temperature":temperature}
+
+    filename = "data_small/TG_STAID" +  str(station).zfill(6)  + ".txt"
+    df = pd.read_csv(filename, skiprows=20, parse_dates=['    DATE'])
+    temperature = df.loc[df['    DATE'] == date.replace('-',''), '   TG'].squeeze()
+
+    return {"station":station, "date":date, "temperature":temperature/10}
+
 
 
 if __name__ == "__main__":
