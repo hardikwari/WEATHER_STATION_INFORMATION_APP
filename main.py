@@ -2,13 +2,13 @@ from flask import Flask
 import pandas as pd
 from flask import render_template
 
-
 app = Flask("__name__")                     #flask object or website object
-
+stations = pd.read_csv("data_small/stations.txt",skiprows=17)
+stations = stations[['STAID' , 'STANAME                                 ']]
 
 @app.route("/")                             #decorator - call the function below it if someone visits <website>/
 def home():
-    return render_template("home.html")     #display home.html on browser
+    return render_template("home.html", data=stations.to_html())     #display home.html on browser
 
 
 @app.route("/api/v1/<station>/<date>")      #decorator - call the function below it if someone visits <website>/station/date
