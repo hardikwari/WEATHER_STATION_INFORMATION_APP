@@ -12,7 +12,7 @@ def home():
 
 
 @app.route("/api/v1/<station>/<date>")      #decorator - call the function below it if someone visits <website>/station/date
-def about(station,date):
+def temp_data_for_particular_station_particular_date(station,date):
 
     filename = "data_small/TG_STAID" +  str(station).zfill(6)  + ".txt"
     df = pd.read_csv(filename, skiprows=20, parse_dates=['    DATE'])
@@ -20,6 +20,21 @@ def about(station,date):
 
     return {"station":station, "date":date, "temperature":temperature/10}
 
+@app.route("/api/v1/<station>/")
+def all_historical_data_for_particular_station(station):
+
+    filename = "data_small/TG_STAID" +  str(station).zfill(6)  + ".txt"
+    df = pd.read_csv(filename, skiprows=20, parse_dates=['    DATE'])
+
+    return df.to_dict(orient='records')
+
+@app.route("/api/v1/<station>/year/<year>/")
+def full_year_data_for_a_particular_station(station, year):
+    filename = "data_small/TG_STAID" + str(station).zfill(6) + ".txt"
+    df = pd.read_csv(filename, skiprows=20)
+    df['    DATE'] = df['    DATE'].astype(str)
+    df = df.loc[(df['    DATE'] >= str(year)+'0101') & (df['    DATE'] < str(int(year)+1)+'0101') ]
+    return df.to_dict(orient='records')
 
 
 if __name__ == "__main__":
